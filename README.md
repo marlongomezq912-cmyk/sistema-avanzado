@@ -196,3 +196,211 @@ def menu():
 # Ejecutar programa
 if __name__ == "__main__":
     menu()
+
+
+
+
+
+
+
+
+
+
+
+
+    # ==============================
+# Clase Libro
+# ==============================
+class Libro:
+    def __init__(self, titulo, autor, categoria, isbn):
+        # Usamos una tupla para título y autor porque no cambiarán
+        self.info = (titulo, autor)
+        self.categoria = categoria
+        self.isbn = isbn
+
+    def mostrar_info(self):
+        return f"Título: {self.info[0]}, Autor: {self.info[1]}, Categoría: {self.categoria}, ISBN: {self.isbn}"
+
+
+# ==============================
+# Clase Usuario
+# ==============================
+class Usuario:
+    def __init__(self, nombre, id_usuario):
+        self.nombre = nombre
+        self.id_usuario = id_usuario
+        
+        # Lista para guardar los libros prestados
+        self.libros_prestados = []
+
+    def prestar_libro(self, libro):
+        self.libros_prestados.append(libro)
+
+    def devolver_libro(self, isbn):
+        for libro in self.libros_prestados:
+            if libro.isbn == isbn:
+                self.libros_prestados.remove(libro)
+                return libro
+        return None
+
+    def listar_libros(self):
+        if not self.libros_prestados:
+            print("No tiene libros prestados.")
+        else:
+            for libro in self.libros_prestados:
+                print(libro.mostrar_info())
+
+
+# ==============================
+# Clase Biblioteca
+# ==============================
+class Biblioteca:
+    def __init__(self):
+        # Diccionario para libros disponibles (ISBN como clave)
+        self.libros = {}
+
+        # Diccionario para usuarios registrados
+        self.usuarios = {}
+
+        # Conjunto para IDs únicos
+        self.ids_usuarios = set()
+
+    # --------------------------
+    # Añadir libro
+    # --------------------------
+    def añadir_libro(self, libro):
+        if libro.isbn not in self.libros:
+            self.libros[libro.isbn] = libro
+            print("Libro añadido correctamente.")
+        else:
+            print("El libro ya existe.")
+
+    # --------------------------
+    # Quitar libro
+    # --------------------------
+    def quitar_libro(self, isbn):
+        if isbn in self.libros:
+            del self.libros[isbn]
+            print("Libro eliminado.")
+        else:
+            print("Libro no encontrado.")
+
+    # --------------------------
+    # Registrar usuario
+    # --------------------------
+    def registrar_usuario(self, usuario):
+        if usuario.id_usuario not in self.ids_usuarios:
+            self.usuarios[usuario.id_usuario] = usuario
+            self.ids_usuarios.add(usuario.id_usuario)
+            print("Usuario registrado correctamente.")
+        else:
+            print("ID de usuario ya existe.")
+
+    # --------------------------
+    # Dar de baja usuario
+    # --------------------------
+    def eliminar_usuario(self, id_usuario):
+        if id_usuario in self.usuarios:
+            del self.usuarios[id_usuario]
+            self.ids_usuarios.remove(id_usuario)
+            print("Usuario eliminado.")
+        else:
+            print("Usuario no encontrado.")
+
+    # --------------------------
+    # Prestar libro
+    # --------------------------
+    def prestar_libro(self, id_usuario, isbn):
+        if id_usuario in self.usuarios and isbn in self.libros:
+            usuario = self.usuarios[id_usuario]
+            libro = self.libros.pop(isbn)  # Se quita de disponibles
+            usuario.prestar_libro(libro)
+            print("Libro prestado correctamente.")
+        else:
+            print("Usuario o libro no encontrado.")
+
+    # --------------------------
+    # Devolver libro
+    # --------------------------
+    def devolver_libro(self, id_usuario, isbn):
+        if id_usuario in self.usuarios:
+            usuario = self.usuarios[id_usuario]
+            libro = usuario.devolver_libro(isbn)
+
+            if libro:
+                self.libros[isbn] = libro
+                print("Libro devuelto correctamente.")
+            else:
+                print("El usuario no tiene ese libro.")
+        else:
+            print("Usuario no encontrado.")
+
+    # --------------------------
+    # Buscar libros
+    # --------------------------
+    def buscar_libro(self, criterio, valor):
+        resultados = []
+
+        for libro in self.libros.values():
+            if criterio == "titulo" and libro.info[0].lower() == valor.lower():
+                resultados.append(libro)
+
+            elif criterio == "autor" and libro.info[1].lower() == valor.lower():
+                resultados.append(libro)
+
+            elif criterio == "categoria" and libro.categoria.lower() == valor.lower():
+                resultados.append(libro)
+
+        if resultados:
+            for libro in resultados:
+                print(libro.mostrar_info())
+        else:
+            print("No se encontraron libros.")
+
+    # --------------------------
+    # Listar libros prestados
+    # --------------------------
+    def listar_libros_usuario(self, id_usuario):
+        if id_usuario in self.usuarios:
+            usuario = self.usuarios[id_usuario]
+            usuario.listar_libros()
+        else:
+            print("Usuario no encontrado.")
+            
+
+# ======================================
+# PRUEBA DEL SISTEMA
+# ======================================
+
+# Crear biblioteca
+biblioteca = Biblioteca()
+
+# Crear libros
+libro1 = Libro("Cien años de soledad", "Gabriel Garcia Marquez", "Novela", "111")
+libro2 = Libro("Don Quijote", "Miguel de Cervantes", "Clásico", "222")
+libro3 = Libro("Python Básico", "Juan Perez", "Programación", "333")
+
+# Añadir libros
+biblioteca.añadir_libro(libro1)
+biblioteca.añadir_libro(libro2)
+biblioteca.añadir_libro(libro3)
+
+# Crear usuarios
+usuario1 = Usuario("Carlos", "U1")
+usuario2 = Usuario("Ana", "U2")
+
+# Registrar usuarios
+biblioteca.registrar_usuario(usuario1)
+biblioteca.registrar_usuario(usuario2)
+
+# Prestar libro
+biblioteca.prestar_libro("U1", "111")
+
+# Ver libros prestados
+biblioteca.listar_libros_usuario("U1")
+
+# Devolver libro
+biblioteca.devolver_libro("U1", "111")
+
+# Buscar libro por categoría
+biblioteca.buscar_libro("categoria", "Programación")
