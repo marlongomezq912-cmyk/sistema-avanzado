@@ -449,3 +449,94 @@ boton_limpiar.pack()
 
 # Ejecutar la aplicación
 ventana.mainloop()
+
+
+
+
+import tkinter as tk
+from tkinter import ttk, messagebox
+from tkcalendar import DateEntry  # Necesita instalar: pip install tkcalendar
+
+class AgendaApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Agenda Personal")
+        self.root.geometry("600x400")
+
+        # ====== FRAME PRINCIPAL ======
+        main_frame = tk.Frame(root)
+        main_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+
+        # ====== FRAME LISTA ======
+        frame_lista = tk.LabelFrame(main_frame, text="Eventos Programados")
+        frame_lista.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
+
+        # Treeview
+        self.tree = ttk.Treeview(frame_lista, columns=("Fecha", "Hora", "Descripción"), show="headings")
+        self.tree.heading("Fecha", text="Fecha")
+        self.tree.heading("Hora", text="Hora")
+        self.tree.heading("Descripción", text="Descripción")
+
+        self.tree.pack(fill=tk.BOTH, expand=True)
+
+        # ====== FRAME ENTRADAS ======
+        frame_entrada = tk.LabelFrame(main_frame, text="Nuevo Evento")
+        frame_entrada.pack(fill=tk.X, padx=5, pady=5)
+
+        # Fecha
+        tk.Label(frame_entrada, text="Fecha:").grid(row=0, column=0, padx=5, pady=5)
+        self.date_entry = DateEntry(frame_entrada, date_pattern="yyyy-mm-dd")
+        self.date_entry.grid(row=0, column=1, padx=5, pady=5)
+
+        # Hora
+        tk.Label(frame_entrada, text="Hora:").grid(row=0, column=2, padx=5, pady=5)
+        self.hora_entry = tk.Entry(frame_entrada)
+        self.hora_entry.grid(row=0, column=3, padx=5, pady=5)
+
+        # Descripción
+        tk.Label(frame_entrada, text="Descripción:").grid(row=1, column=0, padx=5, pady=5)
+        self.desc_entry = tk.Entry(frame_entrada, width=40)
+        self.desc_entry.grid(row=1, column=1, columnspan=3, padx=5, pady=5)
+
+        # ====== FRAME BOTONES ======
+        frame_botones = tk.Frame(main_frame)
+        frame_botones.pack(fill=tk.X, padx=5, pady=5)
+
+        tk.Button(frame_botones, text="Agregar Evento", command=self.agregar_evento).pack(side=tk.LEFT, padx=5)
+        tk.Button(frame_botones, text="Eliminar Evento", command=self.eliminar_evento).pack(side=tk.LEFT, padx=5)
+        tk.Button(frame_botones, text="Salir", command=root.quit).pack(side=tk.RIGHT, padx=5)
+
+    # ====== FUNCIONES ======
+    def agregar_evento(self):
+        fecha = self.date_entry.get()
+        hora = self.hora_entry.get()
+        descripcion = self.desc_entry.get()
+
+        if not hora or not descripcion:
+            messagebox.showwarning("Campos vacíos", "Por favor complete todos los campos")
+            return
+
+        self.tree.insert("", tk.END, values=(fecha, hora, descripcion))
+
+        # Limpiar campos
+        self.hora_entry.delete(0, tk.END)
+        self.desc_entry.delete(0, tk.END)
+
+    def eliminar_evento(self):
+        seleccion = self.tree.selection()
+
+        if not seleccion:
+            messagebox.showwarning("Selección vacía", "Seleccione un evento para eliminar")
+            return
+
+        confirmacion = messagebox.askyesno("Confirmar", "¿Desea eliminar el evento seleccionado?")
+        if confirmacion:
+            for item in seleccion:
+                self.tree.delete(item)
+
+
+# ====== EJECUCIÓN ======
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = AgendaApp(root)
+    root.mainloop()
